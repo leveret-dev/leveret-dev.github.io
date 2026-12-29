@@ -180,7 +180,7 @@
               Install <a href="https://github.com/apps/leveret-dev" target="_blank" rel="noopener">leveret-dev</a>
               and commit an asymmetrically encrypted endpoint (<code>endpoint_jwe</code>) in <code>.leveret.yml</code>.
               The open-source <a href="https://github.com/leveret-dev/proxy" target="_blank" rel="noopener">proxy</a>
-              forwards signed webhooks and scoped tokens without seeing code, diffs, or AI keys.
+              forwards signed webhooks and scoped tokens in memory without cloning your repo, fetching PR diffs, or holding AI keys.
             </p>
           </article>
 
@@ -387,7 +387,7 @@
                   <div><dt>Best for</dt><dd>Autonomous PR reviews with minimal GitHub setup</dd></div>
                   <div><dt>Public URL</dt><dd>HTTPS endpoint (reverse proxy, Cloudflare Tunnel, or Tailscale Funnel)</dd></div>
                   <div><dt>Endpoint privacy</dt><dd>Asymmetrically encrypted (<code>endpoint_jwe</code>), safe in public repos</dd></div>
-                  <div><dt>Relay visibility</dt><dd>Never sees code, diffs, or AI keys</dd></div>
+                  <div><dt>Relay visibility</dt><dd>No repo clones, PR diffs, or AI keys (webhooks pass through in memory)</dd></div>
                 </dl>
               </div>
             </article>
