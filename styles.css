@@ -30,6 +30,8 @@
   --radius: 8px;
   --radius-sm: 5px;
   --max-w: 1120px;
+
+  color-scheme: dark;
 }
 
 *,
@@ -44,7 +46,12 @@ html {
   font-family: var(--font-sans);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -232,7 +239,10 @@ pre code {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.5rem 0.9rem;
+  list-style: none;
+  padding: 0;
+  margin-top: 0;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--fg-dim);
@@ -355,6 +365,7 @@ pre code {
 /* Diff preview card */
 
 .diff-window {
+  margin: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -380,44 +391,24 @@ pre code {
   white-space: nowrap;
 }
 
-.diff-stats {
-  display: inline-flex;
-  gap: 0.45rem;
+.diff-source {
   flex-shrink: 0;
-  font-weight: 600;
-}
-
-.stat-add {
-  color: var(--diff-add);
-}
-
-.stat-del {
-  color: var(--diff-del);
+  color: var(--fg-dim);
 }
 
 .diff-body {
-  overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 0.78rem;
   line-height: 1.55;
   border-bottom: 1px solid var(--border);
 }
 
-.diff-hunk {
-  padding: 0.3rem 0.75rem;
-  background: rgba(201, 181, 255, 0.07);
-  color: var(--fg-dim);
-  border-bottom: 1px solid var(--border-subtle);
-  white-space: nowrap;
-}
-
 .diff-line {
-  display: grid;
-  grid-template-columns: 2.35rem 2.35rem 1.25rem minmax(0, 1fr);
-  min-width: max-content;
+  display: flex;
 }
 
 .diff-line .ln {
+  flex: 0 0 2.6rem;
   padding: 0.1rem 0.45rem;
   text-align: right;
   color: var(--fg-dim);
@@ -426,6 +417,8 @@ pre code {
 }
 
 .diff-line .sig {
+  flex: 0 0 1.4rem;
+  padding-top: 0.1rem;
   text-align: center;
   user-select: none;
   font-weight: 700;
@@ -434,8 +427,11 @@ pre code {
 .diff-line code {
   background: none;
   border: 0;
+  flex: 1;
+  min-width: 0;
   padding: 0.1rem 0.65rem 0.1rem 0.25rem;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: inherit;
   color: var(--fg-muted);
 }
@@ -494,11 +490,6 @@ pre code {
   margin-left: auto;
 }
 
-.comment-loc code {
-  font-size: 0.78rem;
-  color: var(--fg-muted);
-}
-
 .comment-body {
   padding: 0.85rem 0.9rem;
   font-size: 0.88rem;
@@ -529,6 +520,25 @@ pre code {
   background: var(--sev-major);
 }
 
+.suggestion {
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.suggestion-bar {
+  padding: 0.35rem 0.7rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.76rem;
+  color: var(--fg-dim);
+}
+
+.suggestion .diff-body {
+  border-bottom: 0;
+}
+
 .lens-row {
   display: flex;
   align-items: center;
@@ -556,6 +566,8 @@ pre code {
 /* Sections */
 
 .section {
+  /* keeps the section label clear of the sticky header after an in-page jump */
+  scroll-margin-top: 1rem;
   padding: 3.75rem 0;
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -652,7 +664,7 @@ pre code {
 
 .pipeline-step {
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
   align-items: start;
   gap: 1rem;
   padding: 1.15rem 1.25rem;
@@ -683,23 +695,17 @@ pre code {
   max-width: 72ch;
 }
 
-.step-tag {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+.section-note {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
   color: var(--fg-dim);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.22rem 0.55rem;
-  white-space: nowrap;
 }
 
 /* Screenshots */
 
 .screenshots-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .shot-frame {
@@ -730,6 +736,10 @@ pre code {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--fg-dim);
+}
+
+.shot-frame a {
+  display: block;
 }
 
 .shot-frame img {
@@ -970,6 +980,24 @@ pre code {
   line-height: 1.6;
 }
 
+.code-note {
+  margin: 0;
+  padding: 0.85rem 1.1rem 0;
+  font-size: 0.88rem;
+  color: var(--fg-muted);
+}
+
+.code-steps {
+  margin: 0;
+  padding: 0 1.1rem 1rem 2.5rem;
+  font-size: 0.9rem;
+  color: var(--fg-muted);
+}
+
+.code-steps li + li {
+  margin-top: 0.35rem;
+}
+
 .docs-index h3 {
   margin: 0 0 0.75rem;
   font-size: 0.98rem;
@@ -1035,7 +1063,6 @@ pre code {
 
 @media (max-width: 960px) {
   .hero-grid,
-  .screenshots-grid,
   .mode-grid {
     grid-template-columns: 1fr;
   }
@@ -1051,14 +1078,22 @@ pre code {
   .docs-index ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  /* in-page links would wrap the sticky header onto several rows */
+  .nav-local {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
-  .header-inner {
-    padding-top: 0.6rem;
-    padding-bottom: 0.6rem;
-    flex-direction: column;
-    align-items: flex-start;
+  .brand .badge,
+  .brand-org,
+  .brand-sep {
+    display: none;
+  }
+
+  .site-nav {
+    flex-wrap: nowrap;
   }
 
   .hero {
@@ -1074,11 +1109,6 @@ pre code {
 
   .pipeline-step {
     grid-template-columns: 2.4rem minmax(0, 1fr);
-  }
-
-  .step-tag {
-    grid-column: 2;
-    justify-self: start;
   }
 
   .comment-loc {
