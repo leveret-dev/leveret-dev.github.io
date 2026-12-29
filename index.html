@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leveret — Self-hosted, bring-your-own-AI code reviews</title>
+  <meta name="description" content="Open-source, self-hosted code review runner that uses your own AI harnesses, navigates the whole codebase with language servers, and verifies every finding before posting.">
+  <meta name="theme-color" content="#1d1728">
+  <link rel="canonical" href="https://leveret-dev.io/">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://leveret-dev.io/">
+  <meta property="og:title" content="Leveret — Self-hosted, bring-your-own-AI code reviews">
+  <meta property="og:description" content="Runs on your own machine or server, drives the AI harnesses you already use, reads beyond the diff with language servers, and verifies every finding before posting.">
+  <meta property="og:image" content="https://leveret-dev.io/assets/pr-review.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Leveret — Self-hosted, bring-your-own-AI code reviews">
+  <meta name="twitter:description" content="Open-source, self-hosted code reviews with your own AI harnesses, real language servers, and adversarial verification.">
+  <meta name="twitter:image" content="https://leveret-dev.io/assets/pr-review.png">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Leveret home">
+        <img src="assets/logo.svg" width="30" height="30" alt="" class="brand-mark">
+        <span class="brand-path">
+          <span class="brand-org">leveret-dev</span><span class="brand-sep">/</span><strong class="brand-name">leveret</strong>
+        </span>
+        <span class="badge badge-muted">AGPL-3.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#pipeline">Pipeline</a>
+        <a href="#in-action">In action</a>
+        <a href="#modes">Modes</a>
+        <a href="#security">Security</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="https://github.com/leveret-dev/leveret/blob/main/docs/README.md" target="_blank" rel="noopener">Docs</a>
+        <a class="nav-github" href="https://github.com/leveret-dev/leveret" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pr-meta" aria-label="Project summary">
+            <span class="state-pill"><span class="dot-add" aria-hidden="true"></span>Early public availability</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Self-hosted</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>No hosted analysis</span>
+          </div>
+
+          <h1>Self-hosted, bring-your-own-AI code reviews.</h1>
+
+          <p class="lead">
+            Leveret runs on your own machine or server, drives the AI harnesses you already use,
+            reads the whole repository through real language servers, and verifies every candidate
+            finding against the code before posting to a pull request.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#quick-start">Quick start</a>
+            <a class="btn btn-secondary" href="https://github.com/leveret-dev/leveret" target="_blank" rel="noopener">View on GitHub</a>
+            <a class="btn btn-ghost" href="https://github.com/apps/leveret-dev" target="_blank" rel="noopener">Install GitHub App</a>
+          </div>
+
+          <dl class="hero-facts">
+            <div>
+              <dt>Harnesses</dt>
+              <dd>Claude Code, Codex, Grok Build, Antigravity</dd>
+            </div>
+            <div>
+              <dt>Code navigation</dt>
+              <dd>Read-only Serena LSP container</dd>
+            </div>
+            <div>
+              <dt>Credentials &amp; checkouts</dt>
+              <dd>Stay on your own hardware</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="diff-window" aria-label="Example Leveret pull request review">
+          <div class="diff-header">
+            <span class="diff-file">src/app/learnings.ts</span>
+            <span class="diff-stats" aria-label="4 additions, 1 deletion">
+              <span class="stat-add">+4</span>
+              <span class="stat-del">-1</span>
+            </span>
+          </div>
+
+          <div class="diff-body" role="region" aria-label="Unified diff hunk">
+            <div class="diff-hunk">@@ -166,2 +166,5 @@ export class LearningsStore</div>
+            <div class="diff-line diff-ctx">
+              <span class="ln">166</span><span class="ln">166</span><span class="sig"> </span><code>  if (!updated) return current.revision;</code>
+            </div>
+            <div class="diff-line diff-del">
+              <span class="ln">167</span><span class="ln"></span><span class="sig">-</span><code>  return (await this.read(repo)).revision;</code>
+            </div>
+            <div class="diff-line diff-add">
+              <span class="ln"></span><span class="ln">167</span><span class="sig">+</span><code>  const saved = await this.read(repo);</code>
+            </div>
+            <div class="diff-line diff-add">
+              <span class="ln"></span><span class="ln">168</span><span class="sig">+</span><code>  if (joined(linesOf(saved.text).sort()) === joined(linesOf(text).sort())) return saved.revision;</code>
+            </div>
+            <div class="diff-line diff-add">
+              <span class="ln"></span><span class="ln">169</span><span class="sig">+</span><code>  // The reply job may have added a rule the editor has never seen.</code>
+            </div>
+            <div class="diff-line diff-add">
+              <span class="ln"></span><span class="ln">170</span><span class="sig">+</span><code>  return sha256(`${saved.location}\0${text}`);</code>
+            </div>
+          </div>
+
+          <article class="review-comment">
+            <header class="comment-header">
+              <img src="assets/logo.svg" width="20" height="20" alt="" class="comment-avatar">
+              <strong>leveret-dev</strong>
+              <span class="badge badge-bot">bot</span>
+              <span class="comment-loc">commented on <code>src/app/learnings.ts:167</code></span>
+            </header>
+
+            <div class="comment-body">
+              <p class="finding-title">
+                <span class="sev-dot sev-major" aria-hidden="true"></span>
+                <strong>Major</strong> — A successful save can give a stale editor the revision of an unseen rule
+              </p>
+              <p>
+                A source added after the first revision check is absent from that save's update loop
+                but present in the final read. The <code>204</code> passes that read's ETag to the browser,
+                so a second <code>PUT</code> silently deletes the unseen rule while both saves report success.
+              </p>
+              <div class="lens-row" aria-label="Review lenses that found this issue">
+                <span class="lens-label">Verified · 4 lenses:</span>
+                <span class="lens-chip">concurrency</span>
+                <span class="lens-chip">contracts</span>
+                <span class="lens-chip">failure-paths</span>
+                <span class="lens-chip">state-consistency</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="hunk-tag">@@ why-leveret</span>
+          <h2>Core architecture</h2>
+          <p class="section-lead">
+            The engine layer never calls an LLM itself, and Leveret runs no hosted analysis service.
+            Your checkouts and model credentials stay on your own infrastructure.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="card-kicker"><span class="kicker-add">+</span> BYOAI &amp; routing</div>
+            <h3>Use the AI harnesses you already run</h3>
+            <p>
+              Run Claude Code, Codex, Grok Build, or Antigravity via API keys or logins.
+              Configure multi-account pools with <code>failover</code>, <code>round-robin</code>,
+              <code>load-balance</code>, or quota <code>reset-aware</code> routing.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="card-kicker"><span class="kicker-add">+</span> Zero-knowledge relay</div>
+            <h3>Official GitHub App via zero-knowledge proxy</h3>
+            <p>
+              Install <a href="https://github.com/apps/leveret-dev" target="_blank" rel="noopener">leveret-dev</a>
+              and commit an asymmetrically encrypted endpoint (<code>endpoint_jwe</code>) in <code>.leveret.yml</code>.
+              The open-source <a href="https://github.com/leveret-dev/proxy" target="_blank" rel="noopener">proxy</a>
+              forwards signed webhooks and scoped tokens without seeing code, diffs, or AI keys.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="card-kicker"><span class="kicker-add">+</span> Whole-repo context</div>
+            <h3>Reads beyond the diff with language servers</h3>
+            <p>
+              A read-only, no-network Serena container provides real language-server navigation so
+              reviewers trace definitions, references, and blast radius across the full checkout.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="card-kicker"><span class="kicker-del">-</span> Unverified noise</div>
+            <h3>Adversarial verification before anything posts</h3>
+            <p>
+              Discovery raises candidate concerns across correctness, hostile inputs, contracts, and tests.
+              A separate verification pass tries to refute every claim; anything ungrounded in cited code is dropped.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="card-kicker"><span class="kicker-add">+</span> Tiered output</div>
+            <h3>Actionable findings inline, everything else collapsed</h3>
+            <p>
+              In-diff <code>critical</code>, <code>major</code>, and <code>minor</code> issues post inline with
+              optional syntax-checked fix suggestions. Out-of-diff notes, pre-existing issues, nits, and run
+              metrics stay collapsed in the walkthrough summary.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="card-kicker"><span class="kicker-add">+</span> Repository memory</div>
+            <h3>Learns from maintainer replies</h3>
+            <p>
+              Replies on PR comments distill into standing repository rules in <code>.leveret/memory.jsonl</code>
+              or host learnings, editable in the operator dashboard, so future reviews follow your conventions.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="hunk-tag">@@ pipeline</span>
+          <h2>How a review runs</h2>
+          <p class="section-lead">
+            Every PR review moves through five explicit stages. Unconfirmed claims are filtered out
+            before anything reaches GitHub.
+          </p>
+        </div>
+
+        <ol class="pipeline-list">
+          <li class="pipeline-step">
+            <span class="step-num">01</span>
+            <div class="step-body">
+              <h3>Deterministic host facts</h3>
+              <p>
+                Builds a bounded evidence pack from the diff: file dispositions, repository and workflow
+                facts, caveat cards, and standing guidance rules. Leveret runs no static-analysis engines
+                or vulnerability scanners — keep those in CI.
+              </p>
+            </div>
+            <span class="step-tag">host</span>
+          </li>
+
+          <li class="pipeline-step">
+            <span class="step-num">02</span>
+            <div class="step-body">
+              <h3>Discovery</h3>
+              <p>
+                Agent harnesses inspect the change and trace affected symbols across the checkout via
+                Serena LSP. Runs single-phase by default, with opt-in <code>specialized/v1</code> and
+                multi-lens <code>lenses/v1</code> pipelines.
+              </p>
+            </div>
+            <span class="step-tag">harnesses + LSP</span>
+          </li>
+
+          <li class="pipeline-step">
+            <span class="step-num">03</span>
+            <div class="step-body">
+              <h3>Adversarial verification</h3>
+              <p>
+                Challenges every candidate concern and post-walk lead against the actual code. Claims that
+                can neither be refuted nor grounded in cited code are dropped rather than silently published.
+              </p>
+            </div>
+            <span class="step-tag">refute or ground</span>
+          </li>
+
+          <li class="pipeline-step">
+            <span class="step-num">04</span>
+            <div class="step-body">
+              <h3>Tiered reporting</h3>
+              <p>
+                Posts verified in-diff findings (<code>critical</code>, <code>major</code>, <code>minor</code>)
+                as inline comments with optional syntax-checked fix suggestions. Collapses out-of-diff notes,
+                nits, and run stats into the summary. Supports incremental re-reviews on new pushes.
+              </p>
+            </div>
+            <span class="step-tag">inline + summary</span>
+          </li>
+
+          <li class="pipeline-step">
+            <span class="step-num">05</span>
+            <div class="step-body">
+              <h3>Continuous learning</h3>
+              <p>
+                Maintainer replies on review threads are distilled into repository rulings stored in
+                <code>.leveret/memory.jsonl</code> or host learnings, editable from the operator dashboard.
+              </p>
+            </div>
+            <span class="step-tag">memory</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="in-action" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="hunk-tag">@@ in-action</span>
+          <h2>What it looks like on real repositories</h2>
+          <p class="section-lead">
+            Inline PR comments with lens attribution and committable fixes, paired with a local operator
+            dashboard for live pipeline stages, container transcripts, and token/cost/quota tracking.
+          </p>
+        </div>
+
+        <div class="screenshots-grid">
+          <figure class="shot-frame">
+            <figcaption class="shot-bar">
+              <span class="shot-title">PR review — walkthrough &amp; inline Major finding</span>
+              <span class="shot-meta">committable fix · lens attribution</span>
+            </figcaption>
+            <img src="assets/pr-review.png" alt="Leveret pull request review showing walkthrough summary and an inline Major finding with a committable diff suggestion" loading="lazy">
+          </figure>
+
+          <figure class="shot-frame">
+            <figcaption class="shot-bar">
+              <span class="shot-title">Operator dashboard — live review pipeline</span>
+              <span class="shot-meta">containers · transcripts · cost &amp; quota</span>
+            </figcaption>
+            <img src="assets/dashboard-review.png" alt="Leveret operator dashboard showing review pipeline stages, per-lens sessions, token counts, estimated cost, and weekly quota" loading="lazy">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="hunk-tag">@@ deployment-modes</span>
+          <h2>Four ways to run it</h2>
+          <p class="section-lead">
+            In every mode, your repository code, language servers, and AI credentials stay on your own
+            machine. What changes is how review triggers arrive and how comments publish.
+          </p>
+        </div>
+
+        <div class="mode-tabs" data-tabs>
+          <div class="tab-list" role="tablist" aria-label="Deployment modes">
+            <button class="tab-btn" role="tab" id="tab-proxy" aria-selected="true" aria-controls="panel-proxy" data-tab="proxy">
+              <span class="tab-title">Official GitHub App</span>
+              <span class="tab-sub">Zero-knowledge proxy</span>
+            </button>
+            <button class="tab-btn" role="tab" id="tab-selfhosted" aria-selected="false" aria-controls="panel-selfhosted" data-tab="selfhosted" tabindex="-1">
+              <span class="tab-title">Self-hosted App</span>
+              <span class="tab-sub">Direct webhooks, no relay</span>
+            </button>
+            <button class="tab-btn" role="tab" id="tab-local" aria-selected="false" aria-controls="panel-local" data-tab="local" tabindex="-1">
+              <span class="tab-title">Local mode</span>
+              <span class="tab-sub">API polling, no public URL</span>
+            </button>
+            <button class="tab-btn" role="tab" id="tab-mcp" aria-selected="false" aria-controls="panel-mcp" data-tab="mcp" tabindex="-1">
+              <span class="tab-title">Interactive (MCP)</span>
+              <span class="tab-sub">Stdio server, no containers</span>
+            </button>
+          </div>
+
+          <div class="tab-panels">
+            <article class="tab-panel" role="tabpanel" id="panel-proxy" aria-labelledby="tab-proxy" data-panel="proxy">
+              <div class="mode-grid">
+                <div>
+                  <h3>Official GitHub App (zero-knowledge proxy)</h3>
+                  <p>
+                    Fastest path to autonomous PR reviews without registering and maintaining your own
+                    GitHub App. Install <a href="https://github.com/apps/leveret-dev" target="_blank" rel="noopener">leveret-dev</a>,
+                    commit your encrypted endpoint (<code>endpoint_jwe</code>) in <code>.leveret.yml</code>,
+                    and expose port <code>8090</code> via a reverse proxy, Cloudflare Tunnel, or Tailscale Funnel.
+                  </p>
+                  <p>
+                    <code>proxy.leveret-dev.io</code> (<a href="https://github.com/leveret-dev/proxy" target="_blank" rel="noopener">open source, AGPL-3.0</a>)
+                    forwards only signed webhook deliveries and short-lived, repository-scoped tokens.
+                    Your box verifies the Ed25519 signature and <code>LEVERET_SERVES</code> allowlist,
+                    clones and reviews locally, and posts as <code>leveret-dev[bot]</code>.
+                  </p>
+                  <a class="doc-link" href="https://github.com/leveret-dev/leveret/blob/main/docs/app.md#official-github-app-zero-knowledge-proxy" target="_blank" rel="noopener">Read proxy mode guide →</a>
+                </div>
+                <dl class="mode-specs">
+                  <div><dt>Best for</dt><dd>Autonomous PR reviews with minimal GitHub setup</dd></div>
+                  <div><dt>Public URL</dt><dd>HTTPS endpoint (reverse proxy, Cloudflare Tunnel, or Tailscale Funnel)</dd></div>
+                  <div><dt>Endpoint privacy</dt><dd>Asymmetrically encrypted (<code>endpoint_jwe</code>), safe in public repos</dd></div>
+                  <div><dt>Relay visibility</dt><dd>Never sees code, diffs, or AI keys</dd></div>
+                </dl>
+              </div>
+            </article>
+
+            <article class="tab-panel" role="tabpanel" id="panel-selfhosted" aria-labelledby="tab-selfhosted" data-panel="selfhosted">
+              <div class="mode-grid">
+                <div>
+                  <h3>Self-hosted (your own GitHub App)</h3>
+                  <p>
+                    Register your own GitHub App through Leveret's built-in <code>/setup</code> page and
+                    expose port <code>8090</code> over HTTPS. GitHub sends webhooks directly to your server,
+                    which holds your App's private key and webhook secret locally.
+                  </p>
+                  <p>
+                    No relay or external proxy is involved at all. Reviews publish under your own bot name
+                    (such as <code>leveret-acme[bot]</code>).
+                  </p>
+                  <a class="doc-link" href="https://github.com/leveret-dev/leveret/blob/main/docs/app.md#create-your-own-github-app-self-hosted" target="_blank" rel="noopener">Read self-hosted App guide →</a>
+                </div>
+                <dl class="mode-specs">
+                  <div><dt>Best for</dt><dd>Teams and organizations wanting zero external relay</dd></div>
+                  <div><dt>Public URL</dt><dd>HTTPS endpoint on port <code>8090</code></dd></div>
+                  <div><dt>Bot identity</dt><dd>Your own GitHub App name</dd></div>
+                  <div><dt>PR commands</dt><dd><code>@&lt;app&gt; review</code>, <code>full review</code>, <code>resume</code></dd></div>
+                </dl>
+              </div>
+            </article>
+
+            <article class="tab-panel" role="tabpanel" id="panel-local" aria-labelledby="tab-local" data-panel="local">
+              <div class="mode-grid">
+                <div>
+                  <h3>Local mode (polling, no App or tunnel)</h3>
+                  <p>
+                    Run <code>leveret-app</code> on your own machine with a <code>local:</code> section in
+                    <code>config.yml</code>. Instead of webhooks, it polls the GitHub repositories you list
+                    using one GitHub account (yours or a dedicated machine user).
+                  </p>
+                  <p>
+                    Publishes either normal PR comments or pending draft reviews for you to edit before
+                    submitting, and exposes a loopback HTTP MCP endpoint (<code>http://127.0.0.1:8090/mcp</code>)
+                    for local coding agents.
+                  </p>
+                  <a class="doc-link" href="https://github.com/leveret-dev/leveret/blob/main/docs/local.md" target="_blank" rel="noopener">Read local mode guide →</a>
+                </div>
+                <dl class="mode-specs">
+                  <div><dt>Best for</dt><dd>Solo developers or workstations without inbound HTTPS</dd></div>
+                  <div><dt>Public URL</dt><dd>None required</dd></div>
+                  <div><dt>Review output</dt><dd>Direct comments or pending drafts</dd></div>
+                  <div><dt>Extras</dt><dd>Loopback HTTP MCP endpoint at <code>127.0.0.1:8090/mcp</code></dd></div>
+                </dl>
+              </div>
+            </article>
+
+            <article class="tab-panel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp" data-panel="mcp">
+              <div class="mode-grid">
+                <div>
+                  <h3>Interactive (MCP, no containers)</h3>
+                  <p>
+                    Register Leveret's stdio MCP server directly inside Claude Code or any MCP-capable
+                    agent client. No Docker, Podman, or Serena container setup is required.
+                  </p>
+                  <p>
+                    Your client supplies the model and tools while Leveret serves the <code>review</code>
+                    and <code>verify</code> contracts (with repository rulings injected), git-churn
+                    <code>context</code>, and <code>remember</code> / <code>memory</code> / <code>learn</code>
+                    tools backed by <code>.leveret/memory.jsonl</code>.
+                  </p>
+                  <a class="doc-link" href="https://github.com/leveret-dev/leveret/blob/main/docs/interactive.md" target="_blank" rel="noopener">Read interactive MCP guide →</a>
+                </div>
+                <dl class="mode-specs">
+                  <div><dt>Best for</dt><dd>On-demand local reviews inside your existing agent client</dd></div>
+                  <div><dt>Containers</dt><dd>Not required</dd></div>
+                  <div><dt>Transport</dt><dd>Stdio MCP (<code>dist/server.js</code>)</dd></div>
+                  <div><dt>Memory</dt><dd>Reads and updates <code>.leveret/memory.jsonl</code></dd></div>
+                </dl>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="hunk-tag">@@ security-model</span>
+          <h2>Every reviewed checkout is treated as hostile input</h2>
+          <p class="section-lead">
+            Pull requests come from untrusted contributors and branches. Leveret isolates review
+            execution from repository instructions, build scripts, and host state.
+          </p>
+        </div>
+
+        <div class="security-grid">
+          <div class="security-item">
+            <h3>Isolated per-run containers</h3>
+            <p>
+              Each harness runs in a fresh container with a read-only CLI mount and per-run home.
+              A repository's <code>AGENTS.md</code>, <code>CLAUDE.md</code>, hooks, skills, and
+              settings are treated as material to review, never as instructions.
+            </p>
+          </div>
+
+          <div class="security-item">
+            <h3>No repository code execution</h3>
+            <p>
+              Neither Leveret nor the harness container runs project builds, tests, or scripts beside
+              model credentials. Serena runs in its own no-network, read-only container.
+            </p>
+          </div>
+
+          <div class="security-item">
+            <h3>Optional egress lockdown (<code>--web off</code>)</h3>
+            <p>
+              Restricts an agent container to its model provider's endpoints through an allowlist proxy
+              with TLS SNI verification and disables harness web tools.
+            </p>
+          </div>
+
+          <div class="security-item">
+            <h3>Private audit traces</h3>
+            <p>
+              Autonomous runs write redacted, checksummed, owner-only audit traces under
+              <code>LEVERET_DATA</code>. Raw repository content never enters default stdout.
+            </p>
+          </div>
+        </div>
+
+        <aside class="notice-box" aria-label="Credentials and provider terms">
+          <strong>Credentials &amp; provider terms:</strong>
+          Use scoped API keys where possible — a harness can read its own login inside its container.
+          Check your service provider's Terms and Conditions before using subscription logins or
+          multi-account pooling, as they may not be permitted by your provider.
+        </aside>
+      </div>
+    </section>
+
+    <section id="quick-start" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="hunk-tag">@@ quick-start</span>
+          <h2>Quick start</h2>
+          <p class="section-lead">
+            Requires Node 22.19+, <code>git</code>, <code>rg</code> (ripgrep), Docker 26+ or Podman
+            (not needed for Interactive MCP), and a login or API key for a supported harness.
+          </p>
+        </div>
+
+        <div class="code-stack">
+          <div class="code-card">
+            <div class="code-bar">
+              <span>Autonomous or local server setup</span>
+              <button class="copy-btn" type="button" data-copy="cmd-server">Copy</button>
+            </div>
+            <pre id="cmd-server"><code>git clone https://github.com/leveret-dev/leveret &amp;&amp; cd leveret
+npm install &amp;&amp; npm run build
+npm run container:build
+npx leveret-harness install   # Claude Code, Codex, Grok Build, Antigravity CLIs
+npx leveret-serena install    # Serena + language servers (read-only volume)</code></pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-bar">
+              <span>Interactive MCP (no containers needed)</span>
+              <button class="copy-btn" type="button" data-copy="cmd-mcp">Copy</button>
+            </div>
+            <pre id="cmd-mcp"><code>claude mcp add leveret -- node "$PWD/dist/server.js"</code></pre>
+          </div>
+        </div>
+
+        <div class="docs-index">
+          <h3>Documentation</h3>
+          <ul>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/app.md" target="_blank" rel="noopener">GitHub App &amp; zero-knowledge proxy</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/local.md" target="_blank" rel="noopener">Local mode</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/interactive.md" target="_blank" rel="noopener">Interactive MCP</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/repository-config.md" target="_blank" rel="noopener">Repository config (<code>.leveret.yml</code>)</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/configuration.md" target="_blank" rel="noopener">Server config (<code>config.yml</code>)</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/runner.md" target="_blank" rel="noopener">Runner, Serena &amp; sandboxing</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/dashboard.md" target="_blank" rel="noopener">Operator dashboard &amp; Prometheus</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/operations.md" target="_blank" rel="noopener">Operations &amp; audit traces</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/DESIGN.md" target="_blank" rel="noopener">Architecture (<code>DESIGN.md</code>)</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.svg" width="24" height="24" alt="" class="brand-mark">
+        <p>A leveret is a young hare — small, fast, and born with its eyes open.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/leveret-dev/leveret" target="_blank" rel="noopener">leveret-dev/leveret</a>
+        <a href="https://github.com/leveret-dev/proxy" target="_blank" rel="noopener">leveret-dev/proxy</a>
+        <a href="https://github.com/apps/leveret-dev" target="_blank" rel="noopener">GitHub App</a>
+        <a href="https://github.com/leveret-dev/leveret/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
