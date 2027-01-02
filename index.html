@@ -556,7 +556,14 @@ npm run container:build
 npx leveret-harness install
 npx leveret-serena install</code></pre>
             <ol class="code-steps">
-              <li>Sign in to your AI tool, or set its API key.</li>
+              <li>
+                Sign in to your AI tool or set its API key. To use a custom model, select
+                <code>codex</code> as <code>review.harness</code> in <code>config.yml</code>
+                and set <code>review.model</code> to the provider's exact model ID. In the
+                App environment, set <code>LEVERET_CODEX_BASE_URL</code> to an endpoint reachable
+                from the review container. It must support streaming OpenAI Responses and tool
+                calling. For bearer authentication, use HTTPS and set <code>LEVERET_CODEX_API_KEY</code>.
+              </li>
               <li>
                 Follow the guide for the setup you want. <a href="https://github.com/leveret-dev/leveret/blob/main/docs/local.md#getting-started" target="_blank" rel="noopener">Local mode</a>
                 is the quickest to try, with no GitHub App and no public URL. For a shared
@@ -591,6 +598,7 @@ then the `verify` prompt on its concerns.</code></pre>
             <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/repository-config.md" target="_blank" rel="noopener">Repository settings (<code>.leveret.yml</code>)</a></li>
             <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/configuration.md" target="_blank" rel="noopener">Server settings (<code>config.yml</code>)</a></li>
             <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/runner.md" target="_blank" rel="noopener">AI tools and isolation</a></li>
+            <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/runner.md#custom-models-through-codex" target="_blank" rel="noopener">Use a custom model through Codex</a></li>
             <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/dashboard.md" target="_blank" rel="noopener">Dashboard and monitoring</a></li>
             <li><a href="https://github.com/leveret-dev/leveret/blob/main/docs/operations.md" target="_blank" rel="noopener">Running Leveret and reading its logs</a></li>
             <li><a href="https://github.com/leveret-dev/leveret/blob/main/DESIGN.md" target="_blank" rel="noopener">How Leveret is built</a></li>
